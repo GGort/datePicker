@@ -1,3 +1,10 @@
+## Note:
+This project is based on prikkert by qcoret.
+Modified by Gerjan Gort on 2026-04-02.
+
+Original work licensed under the EUPL v1.2.
+This fork is distributed under the EUPL v1.2.
+
 # Prikkert
 
 Prikkert is the open-source app for scheduling group events. It makes four core promises:
