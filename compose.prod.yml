@@ -3,7 +3,8 @@ services:
     image: coretteket/prikkert:latest
     build:
       context: .
-      dockerfile: Dockerfile-prod
+      dockerfile: Dockerfile
+      target: prod
     env_file:
       - .env
     depends_on:
@@ -22,18 +23,14 @@ services:
       retries: 3
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.prikkert.rule=Host(`prikkert.nl`)'
+      - 'traefik.http.routers.prikkert.rule=Host(`${DOMAIN}`)'
       - 'traefik.http.routers.prikkert.entrypoints=websecure'
       - 'traefik.http.routers.prikkert.tls.certresolver=letsencrypt'
       - 'traefik.http.routers.prikkert.middlewares=myratelimit@file,mycompress@file,myhsts@file,mysecurityheaders@file'
 
-      - 'traefik.http.routers.prikkert-redirect.rule=Host(`www.prikkert.nl`)'
-      - 'traefik.http.routers.prikkert-redirect.entrypoints=web,websecure'
-      - 'traefik.http.routers.prikkert-redirect.tls.certresolver=letsencrypt'
-      - 'traefik.http.routers.prikkert-redirect.middlewares=redirect-to-prikkert'
 
       - 'traefik.http.middlewares.redirect-to-prikkert.redirectregex.regex=^https?://[^/]+(.*)'
-      - 'traefik.http.middlewares.redirect-to-prikkert.redirectregex.replacement=https://prikkert.nl$${1}'
+      - 'traefik.http.middlewares.redirect-to-prikkert.redirectregex.replacement=https://${DOMAIN}$${1}'
       - 'traefik.http.middlewares.redirect-to-prikkert.redirectregex.permanent=true'
 
   db:
@@ -42,8 +39,6 @@ services:
       - .env
     volumes:
       - db-data:/var/lib/postgresql/data
-    ports:
-      - '127.0.0.1:5432:5432'
     networks:
       - prikkert
     restart: unless-stopped
